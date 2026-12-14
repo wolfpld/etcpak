@@ -17,7 +17,7 @@
 #  define __SSE4_1__
 #endif
 
-#if defined __SSE4_1__ || defined __AVX2__ || defined _MSC_VER
+#if defined __SSE4_1__ || defined __AVX2__ || (defined _MSC_VER && !defined __clang__)
 #  ifdef _MSC_VER
 #    include <intrin.h>
 #    include <Windows.h>
@@ -266,7 +266,7 @@ static void calculatePaintColors58H( uint8_t d, uint8_t( colors )[2][3], uint8_t
     pColors[2][B] = clampMax( colors[1][B] + tableTH[d], 255 );
 }
 
-#if defined _MSC_VER && !defined __clang__
+#if defined _MSC_VER && !defined _bit_scan_forward
 static etcpak_force_inline unsigned long _bit_scan_forward( unsigned long mask )
 {
     unsigned long ret;
