@@ -10,7 +10,6 @@ project(ModernCore
 )
 
 include(CheckCompilerFlag)
-include(FindPkgConfig)
 include(CPM.cmake)
 
 file(GENERATE OUTPUT .gitignore CONTENT "*")
@@ -39,7 +38,7 @@ CPMAddPackage(
     EXCLUDE_FROM_ALL TRUE
 )
 
-pkg_check_modules(PNG REQUIRED libpng)
+find_package(PNG REQUIRED)
 
 include_directories(${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_LIST_DIR}/src)
 
@@ -79,4 +78,14 @@ set(SOURCES
 )
 
 add_executable(etcpak ${SOURCES})
-target_link_libraries(etcpak Tracy::TracyClient ${PNG_LIBRARIES})
+if(WIN32)
+    target_compile_definitions(etcpak PRIVATE NOMINMAX)
+endif()
+
+if(MSVC OR CMAKE_CXX_SIMULATE_ID STREQUAL "MSVC")
+    target_sources(etcpak PRIVATE getopt/getopt.c)
+elseif(MINGW AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    target_compile_options(etcpak PRIVATE -fms-extensions)
+endif()
+
+target_link_libraries(etcpak Tracy::TracyClient PNG::PNG)
